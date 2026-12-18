@@ -1,0 +1,182 @@
+import { createRouter, createWebHistory } from 'vue-router';
+import { fetchSession } from '../stores/auth';
+import LoginView from '../views/LoginView.vue';
+import AdminHomeView from '../views/AdminHomeView.vue';
+import UserHomeView from '../views/UserHomeView.vue';
+import PlaceholderView from '../views/PlaceholderView.vue';
+
+const routes = [
+  {
+    path: '/',
+    redirect: '/login',
+  },
+  {
+    path: '/login',
+    name: 'login',
+    component: LoginView,
+    meta: {
+      screenTitle: 'No1. Login + Home',
+      guestOnly: true,
+    },
+  },
+  {
+    path: '/forgot-password',
+    name: 'forgot-password',
+    component: PlaceholderView,
+    meta: {
+      screenTitle: 'QUÊN MẬT KHẨU (USER)',
+      note: 'Chức năng Quên mật khẩu thuộc mốc Tuần 4 (T4) của người A.',
+      guestOnly: true,
+    },
+  },
+  {
+    path: '/admin',
+    name: 'admin-home',
+    component: AdminHomeView,
+    meta: {
+      screenTitle: 'No1. Login + Home — TRANG CHỦ (ADMIN)',
+      role: 'admin',
+    },
+  },
+  {
+    path: '/admin/users',
+    name: 'admin-users',
+    component: PlaceholderView,
+    meta: {
+      screenTitle: 'No11. [Admin] Quản lý user > tìm kiếm',
+      note: 'Chức năng Quản lý user thuộc mốc Tuần 4 (T4) của người A.',
+      role: 'admin',
+    },
+  },
+  {
+    path: '/admin/buildings',
+    name: 'admin-buildings',
+    component: PlaceholderView,
+    meta: {
+      screenTitle: 'No2. [Admin] Giảng đường > tìm kiếm',
+      note: 'Màn hình này do thành viên C phụ trách.',
+      role: 'admin',
+    },
+  },
+  {
+    path: '/admin/buildings/create',
+    name: 'admin-buildings-create',
+    component: PlaceholderView,
+    meta: {
+      screenTitle: 'No3. [Admin] Giảng đường > Đăng ký',
+      note: 'Màn hình này do thành viên C phụ trách.',
+      role: 'admin',
+    },
+  },
+  {
+    path: '/admin/classrooms',
+    name: 'admin-classrooms',
+    component: PlaceholderView,
+    meta: {
+      screenTitle: 'No5. [Admin] Phòng học > tìm kiếm',
+      note: 'Màn hình này do thành viên B phụ trách.',
+      role: 'admin',
+    },
+  },
+  {
+    path: '/admin/classrooms/create',
+    name: 'admin-classrooms-create',
+    component: PlaceholderView,
+    meta: {
+      screenTitle: 'No6. [Admin] Phòng học > Đăng ký',
+      note: 'Màn hình này do thành viên B phụ trách.',
+      role: 'admin',
+    },
+  },
+  {
+    path: '/admin/subjects',
+    name: 'admin-subjects',
+    component: PlaceholderView,
+    meta: {
+      screenTitle: 'No8. [Admin] Môn học > tìm kiếm',
+      note: 'Màn hình này do thành viên B phụ trách.',
+      role: 'admin',
+    },
+  },
+  {
+    path: '/admin/subjects/create',
+    name: 'admin-subjects-create',
+    component: PlaceholderView,
+    meta: {
+      screenTitle: 'No9. [Admin] Môn học > Đăng ký',
+      note: 'Màn hình này do thành viên B phụ trách.',
+      role: 'admin',
+    },
+  },
+  {
+    path: '/user',
+    name: 'user-home',
+    component: UserHomeView,
+    meta: {
+      screenTitle: 'No1. Login + Home — TRANG CHỦ (USER)',
+      role: 'user',
+    },
+  },
+  {
+    path: '/user/timetables',
+    name: 'user-timetables',
+    component: PlaceholderView,
+    meta: {
+      screenTitle: 'No15. [User] Thời khóa biểu > tìm kiếm',
+      note: 'Màn hình này do thành viên C phụ trách (mốc T4).',
+      role: 'user',
+    },
+  },
+  {
+    path: '/user/timetables/create',
+    name: 'user-timetables-create',
+    component: PlaceholderView,
+    meta: {
+      screenTitle: 'No16. [User] Thời khóa biểu > Đăng ký',
+      note: 'Màn hình này do thành viên C phụ trách (mốc T4).',
+      role: 'user',
+    },
+  },
+  {
+    path: '/user/profile',
+    name: 'user-profile',
+    component: PlaceholderView,
+    meta: {
+      screenTitle: 'No14. [User] Hồ sơ',
+      note: 'Chức năng Hồ sơ cá nhân thuộc mốc Tuần 5 (T5) của người A.',
+      role: 'user',
+    },
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    redirect: '/login',
+  },
+];
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes,
+});
+
+router.beforeEach(async (to) => {
+  const account = await fetchSession(true);
+  const requiredRole = to.meta?.role;
+
+  if (requiredRole) {
+    if (!account) {
+      return '/login';
+    }
+    if (account.role !== requiredRole) {
+      return account.role === 'admin' ? '/admin' : '/user';
+    }
+    return true;
+  }
+
+  if (to.meta?.guestOnly && account) {
+    return account.role === 'admin' ? '/admin' : '/user';
+  }
+
+  return true;
+});
+
+export default router;
