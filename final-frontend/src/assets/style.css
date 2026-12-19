@@ -351,6 +351,139 @@ a {
   border-radius: 3px;
 }
 
+textarea {
+  font: 13px Arial, sans-serif;
+  color: var(--ink);
+  padding: 3px 5px;
+  border: 1px solid #8CC4EE;
+  border-radius: 2px;
+  width: 420px;
+  max-width: 100%;
+  resize: vertical;
+}
+
+input[readonly],
+textarea[readonly] {
+  background: var(--sky-xl);
+  color: #3F6A8F;
+  border-color: var(--line);
+  box-shadow: none !important;
+  cursor: default;
+}
+
+a.btn {
+  text-decoration: none;
+}
+
+h4.sub {
+  margin: 16px 0 10px;
+  font-size: 13px;
+  color: var(--sky-d);
+  border-left: 3px solid var(--sky);
+  padding-left: 8px;
+}
+
+table.lst {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin: 4px 0;
+}
+
+table.lst th {
+  background: var(--sky);
+  color: #fff;
+  padding: 6px 12px;
+  text-align: left;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+table.lst td {
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--sky-l);
+  vertical-align: middle;
+}
+
+table.lst tbody tr:hover td {
+  background: var(--sky-xl);
+}
+
+table.lst td.act {
+  white-space: nowrap;
+}
+
+table.lst td.act .btn {
+  margin-right: 4px;
+  padding: 1px 10px;
+}
+
+p.count {
+  margin: 0;
+  font-weight: 600;
+}
+
+.cnt-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 18px 0 8px;
+}
+
+.cnt-row label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sky-d);
+}
+
+.cnt-row select {
+  width: auto;
+  margin-left: 6px;
+}
+
+.pg {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.pg .pn {
+  display: flex;
+  gap: 4px;
+}
+
+.pg .pn button {
+  min-width: 28px;
+  height: 24px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--sky-d);
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.pg .pn button:hover:not(:disabled) {
+  background: var(--sky-l);
+}
+
+.pg .pn button.on {
+  background: var(--sky);
+  color: #fff;
+  border-color: var(--sky);
+}
+
+.pg .pn button:disabled {
+  color: #9db6c9;
+  cursor: default;
+}
+
 @media (max-width: 640px) {
   .fr {
     grid-template-columns: 1fr;

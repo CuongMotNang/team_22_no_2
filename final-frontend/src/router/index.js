@@ -4,6 +4,8 @@ import LoginView from '../views/LoginView.vue';
 import AdminHomeView from '../views/AdminHomeView.vue';
 import UserHomeView from '../views/UserHomeView.vue';
 import PlaceholderView from '../views/PlaceholderView.vue';
+import AdminBuildingListView from '../views/AdminBuildingListView.vue';
+import AdminBuildingCreateView from '../views/AdminBuildingCreateView.vue';
 
 const routes = [
   {
@@ -51,20 +53,18 @@ const routes = [
   {
     path: '/admin/buildings',
     name: 'admin-buildings',
-    component: PlaceholderView,
+    component: AdminBuildingListView,
     meta: {
       screenTitle: 'No2. [Admin] Giảng đường > tìm kiếm',
-      note: 'Màn hình này do thành viên C phụ trách.',
       role: 'admin',
     },
   },
   {
     path: '/admin/buildings/create',
     name: 'admin-buildings-create',
-    component: PlaceholderView,
+    component: AdminBuildingCreateView,
     meta: {
       screenTitle: 'No3. [Admin] Giảng đường > Đăng ký',
-      note: 'Màn hình này do thành viên C phụ trách.',
       role: 'admin',
     },
   },

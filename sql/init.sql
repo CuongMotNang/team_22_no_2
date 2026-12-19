@@ -4,6 +4,10 @@ CREATE DATABASE IF NOT EXISTS final_course
 
 USE final_course;
 
+-- mysql client trong entrypoint mặc định dùng cp1252; khai báo lại để
+-- các chuỗi tiếng Việt trong file này được lưu đúng utf8mb4.
+SET NAMES utf8mb4;
+
 -- Bảng admins (Người A)
 CREATE TABLE IF NOT EXISTS admins (
   id INT NOT NULL AUTO_INCREMENT,
@@ -56,3 +60,92 @@ ON DUPLICATE KEY UPDATE
   password = VALUES(password),
   name = VALUES(name),
   status = VALUES(status);
+
+CREATE TABLE IF NOT EXISTS buildings (
+  id INT NOT NULL AUTO_INCREMENT,
+  code CHAR(10) NOT NULL COMMENT 'Mã giảng đường: A, B, C, D',
+  name VARCHAR(100) NOT NULL COMMENT 'Tên giảng đường',
+  floors TINYINT NOT NULL DEFAULT 1 COMMENT 'Số tầng',
+  note VARCHAR(500) NOT NULL DEFAULT '' COMMENT 'Ghi chú',
+  updated DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_buildings_code (code),
+  UNIQUE KEY uq_buildings_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS school_years (
+  id INT NOT NULL AUTO_INCREMENT,
+  code VARCHAR(10) NOT NULL COMMENT 'Mã năm học, vd 2026 (bảng khác chỉ lưu mã này)',
+  name VARCHAR(20) NOT NULL COMMENT 'Tên hiển thị, vd 2026-2027',
+  sort_order INT NOT NULL DEFAULT 0 COMMENT 'Thứ tự hiển thị trong danh sách chọn',
+  updated DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_school_years_code (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS semesters (
+  id INT NOT NULL AUTO_INCREMENT,
+  code VARCHAR(10) NOT NULL COMMENT 'Mã kỳ học: HK1, HK2, HKH',
+  name VARCHAR(20) NOT NULL COMMENT 'Tên hiển thị: Kỳ 1, Kỳ 2, Kỳ hè',
+  sort_order INT NOT NULL DEFAULT 0 COMMENT 'Thứ tự hiển thị',
+  updated DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_semesters_code (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS devices (
+  id INT NOT NULL AUTO_INCREMENT,
+  code VARCHAR(10) NOT NULL COMMENT 'Mã thiết bị: PRJ, AIR, MIC, SPK, IWB, PC',
+  name VARCHAR(100) NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0 COMMENT 'Thứ tự hiển thị',
+  updated DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_devices_code (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Dữ liệu mẫu giảng đường
+INSERT INTO buildings (code, name, floors, note)
+VALUES
+  ('A', 'Giảng đường A', 5, 'Khu trung tâm'),
+  ('B', 'Giảng đường B', 4, 'Khu B – cổng phụ'),
+  ('C', 'Giảng đường C', 6, 'Nhà C – 6 tầng, có thang máy'),
+  ('D', 'Giảng đường D', 3, 'Khu D – sát thư viện')
+ON DUPLICATE KEY UPDATE
+  name = VALUES(name),
+  floors = VALUES(floors),
+  note = VALUES(note);
+
+-- Dữ liệu mẫu danh mục dùng chung
+INSERT INTO school_years (code, name, sort_order)
+VALUES
+  ('2025', '2025-2026', 1),
+  ('2026', '2026-2027', 2),
+  ('2027', '2027-2028', 3)
+ON DUPLICATE KEY UPDATE
+  name = VALUES(name),
+  sort_order = VALUES(sort_order);
+
+INSERT INTO semesters (code, name, sort_order)
+VALUES
+  ('HK1', 'Kỳ 1', 1),
+  ('HK2', 'Kỳ 2', 2),
+  ('HKH', 'Kỳ hè', 3)
+ON DUPLICATE KEY UPDATE
+  name = VALUES(name),
+  sort_order = VALUES(sort_order);
+
+INSERT INTO devices (code, name, sort_order)
+VALUES
+  ('PRJ', 'Máy chiếu', 1),
+  ('AIR', 'Điều hòa', 2),
+  ('MIC', 'Micro', 3),
+  ('SPK', 'Loa', 4),
+  ('IWB', 'Bảng tương tác', 5),
+  ('PC', 'Máy tính giảng viên', 6)
+ON DUPLICATE KEY UPDATE
+  name = VALUES(name),
+  sort_order = VALUES(sort_order);
