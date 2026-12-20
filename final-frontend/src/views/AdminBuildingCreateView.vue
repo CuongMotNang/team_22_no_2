@@ -181,20 +181,28 @@ onMounted(async () => {
       <div v-if="generalError" class="form-err" role="alert">{{ generalError }}</div>
 
       <div class="fr">
-        <label>Mã giảng đường</label>
-        <div class="ctl"><input type="text" :value="form.code" readonly /></div>
+        <label for="confirm-code">Mã giảng đường</label>
+        <div class="ctl">
+          <input id="confirm-code" type="text" :value="form.code" readonly />
+        </div>
       </div>
       <div class="fr">
-        <label>Tên giảng đường</label>
-        <div class="ctl"><input type="text" :value="form.name" readonly /></div>
+        <label for="confirm-name">Tên giảng đường</label>
+        <div class="ctl">
+          <input id="confirm-name" type="text" :value="form.name" readonly />
+        </div>
       </div>
       <div class="fr">
-        <label>Số tầng</label>
-        <div class="ctl"><input type="text" :value="form.floors" readonly /></div>
+        <label for="confirm-floors">Số tầng</label>
+        <div class="ctl">
+          <input id="confirm-floors" type="text" :value="form.floors" readonly />
+        </div>
       </div>
       <div class="fr">
-        <label>Ghi chú</label>
-        <div class="ctl"><textarea :value="form.note" rows="5" readonly></textarea></div>
+        <label for="confirm-note">Ghi chú</label>
+        <div class="ctl">
+          <textarea id="confirm-note" :value="form.note" rows="5" readonly></textarea>
+        </div>
       </div>
 
       <div class="btns">

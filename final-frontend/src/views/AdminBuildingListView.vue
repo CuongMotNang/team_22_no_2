@@ -62,18 +62,18 @@ async function load() {
 
 function submitSearch() {
   filters.page = 1;
-  load();
+  void load();
 }
 
 function changePageSize() {
   filters.page = 1;
-  load();
+  void load();
 }
 
 function goTo(page) {
   if (page < 1 || page > totalPages.value || page === filters.page) return;
   filters.page = page;
-  load();
+  void load();
 }
 
 async function removeBuilding(building) {
