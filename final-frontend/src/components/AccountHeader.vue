@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
+import { avatarUrl } from '../services/api';
 import { logoutAccount } from '../stores/auth';
 
 const props = defineProps({
@@ -24,7 +25,7 @@ const avatarSrc = computed(() => {
   if (props.account.role !== 'user' || !props.account.avatar || avatarFailed.value) {
     return '';
   }
-  return `/web/avatar/${props.account.avatar}`;
+  return avatarUrl(props.account.avatar);
 });
 
 function toggleDropdown() {

@@ -35,6 +35,14 @@ services:
     ports:
       - "8080:80"
 
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: no2_mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
   api:
     build:
       context: .
@@ -51,6 +59,14 @@ services:
       DB_USER: root
       DB_PASS: root
       TZ: Asia/Ho_Chi_Minh
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_ENCRYPTION: ${SMTP_ENCRYPTION:-none}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@giangduong.local}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Quản lý giảng đường}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
     ports:
       - "8000:8000"
     volumes:

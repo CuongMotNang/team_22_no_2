@@ -123,7 +123,7 @@ async function handleSubmit() {
       <button type="submit" class="btn pri" :disabled="submitting">
         {{ submitting ? 'Đang xử lý...' : 'Đăng nhập' }}
       </button>
-      <span></span>
+      <RouterLink class="rg" to="/register">Đăng ký tài khoản</RouterLink>
     </div>
   </form>
 </template>

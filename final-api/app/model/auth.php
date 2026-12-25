@@ -37,4 +37,12 @@ class AuthModel
         $row = $statement->fetch();
         return $row === false ? null : $row;
     }
+
+    public function requestPasswordResetByEmail(string $email): void
+    {
+        $statement = $this->db->prepare(
+            'UPDATE users SET reset_requested = 1, reset_requested_at = NOW() WHERE email = :email AND status = 1'
+        );
+        $statement->execute(['email' => $email]);
+    }
 }

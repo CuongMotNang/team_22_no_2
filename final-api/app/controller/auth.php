@@ -145,6 +145,51 @@ class AuthController
 
         json_response(true, 'Đăng xuất thành công.');
     }
+
+    public function forgotPassword(array $input): void
+    {
+        $emailRaw = $input['email'] ?? '';
+        $email = is_string($emailRaw) ? trim($emailRaw) : '';
+
+        $errors = [];
+        if ($email === '') {
+            $errors['email'] = 'Hãy nhập email.';
+        } elseif (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            $errors['email'] = 'Email không đúng định dạng.';
+        }
+
+        if ($errors !== []) {
+            throw new ApiException(422, 'Vui lòng kiểm tra lại thông tin.', $errors);
+        }
+
+        // Chống gửi liên tục: cùng phiên gửi quá 5 lần trong 10 phút thì báo "Vui lòng thử lại sau."
+        auth_start_session();
+        $now = time();
+        $windowSeconds = 600;
+        $rawAttempts = $_SESSION['forgot_password_attempts'] ?? [];
+        $recentAttempts = [];
+        if (is_array($rawAttempts)) {
+            foreach ($rawAttempts as $ts) {
+                if (is_int($ts) && ($now - $ts) < $windowSeconds) {
+                    $recentAttempts[] = $ts;
+                }
+            }
+        }
+        if (count($recentAttempts) >= 5) {
+            $_SESSION['forgot_password_attempts'] = $recentAttempts;
+            throw new ApiException(429, 'Vui lòng thử lại sau.');
+        }
+        $recentAttempts[] = $now;
+        $_SESSION['forgot_password_attempts'] = $recentAttempts;
+
+        // Chỉ cập nhật cờ khi user tồn tại và status = 1; không gửi email ở bước này.
+        $this->model->requestPasswordResetByEmail($email);
+
+        json_response(
+            true,
+            'Đã ghi nhận yêu cầu. Nếu email đã đăng ký, mật khẩu mới sẽ được gửi tới email sau khi quản trị viên xác nhận.'
+        );
+    }
 }
 
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === realpath(__FILE__)) {
@@ -160,6 +205,8 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === realpath(__FILE__)) {
         $controller->login(read_json_body());
     } elseif ($method === 'POST' && $action === 'logout') {
         $controller->logout();
+    } elseif ($method === 'POST' && $action === 'forgot_password') {
+        $controller->forgotPassword(read_json_body());
     } else {
         throw new ApiException(404, 'Thao tác không được hỗ trợ.');
     }

@@ -5,6 +5,11 @@ const DEFAULT_API_BASE =
 
 export const API_BASE = import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE;
 
+export function avatarUrl(filename) {
+  if (!filename) return '';
+  return `${API_BASE}/web/avatar/${encodeURIComponent(filename)}`;
+}
+
 export class ApiError extends Error {
   constructor(status, message, errors = {}) {
     super(message);
@@ -14,7 +19,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function request(path, options = {}) {
+export async function requestEnvelope(path, options = {}) {
   const { method = 'GET', body, headers = {} } = options;
 
   const fetchOptions = {
@@ -25,7 +30,9 @@ export async function request(path, options = {}) {
     },
   };
 
-  if (body !== undefined) {
+  if (body instanceof FormData) {
+    fetchOptions.body = body;
+  } else if (body !== undefined) {
     fetchOptions.headers['Content-Type'] = 'application/json';
     fetchOptions.body = JSON.stringify(body);
   }
@@ -52,6 +59,11 @@ export async function request(path, options = {}) {
     );
   }
 
+  return payload;
+}
+
+export async function request(path, options = {}) {
+  const payload = await requestEnvelope(path, options);
   return payload.data;
 }
 
@@ -70,6 +82,32 @@ export const authApi = {
       method: 'POST',
       body: {},
     });
+  },
+  forgotPassword(email) {
+    return requestEnvelope('/app/controller/auth.php?action=forgot_password', {
+      method: 'POST',
+      body: { email },
+    });
+  },
+  validateRegister(formData) {
+    return requestEnvelope('/app/controller/register.php?action=validate', {
+      method: 'POST',
+      body: formData,
+    });
+  },
+  submitRegister(formData) {
+    return requestEnvelope('/app/controller/register.php?action=submit', {
+      method: 'POST',
+      body: formData,
+    });
+  },
+  activate(token) {
+    const params = new URLSearchParams();
+    if (token) {
+      params.set('token', token);
+    }
+    const query = params.toString();
+    return requestEnvelope(`/app/controller/activate.php${query ? `?${query}` : ''}`);
   },
 };
 

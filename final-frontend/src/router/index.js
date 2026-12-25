@@ -1,7 +1,11 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { fetchSession } from '../stores/auth';
 import LoginView from '../views/LoginView.vue';
+import ForgotPasswordView from '../views/ForgotPasswordView.vue';
+import RegisterView from '../views/RegisterView.vue';
+import ActivateView from '../views/ActivateView.vue';
 import AdminHomeView from '../views/AdminHomeView.vue';
+import AdminUserListView from '../views/AdminUserListView.vue';
 import UserHomeView from '../views/UserHomeView.vue';
 import PlaceholderView from '../views/PlaceholderView.vue';
 import AdminBuildingListView from '../views/AdminBuildingListView.vue';
@@ -24,11 +28,27 @@ const routes = [
   {
     path: '/forgot-password',
     name: 'forgot-password',
-    component: PlaceholderView,
+    component: ForgotPasswordView,
     meta: {
-      screenTitle: 'QUÊN MẬT KHẨU (USER)',
-      note: 'Chức năng Quên mật khẩu thuộc mốc Tuần 4 (T4) của người A.',
+      screenTitle: 'No1. QUÊN MẬT KHẨU (USER)',
       guestOnly: true,
+    },
+  },
+  {
+    path: '/register',
+    name: 'register',
+    component: RegisterView,
+    meta: {
+      screenTitle: 'No12. [User] Đăng ký',
+      registerGuestOnly: true,
+    },
+  },
+  {
+    path: '/activate',
+    name: 'activate',
+    component: ActivateView,
+    meta: {
+      screenTitle: 'No13. [User] Kích hoạt email',
     },
   },
   {
@@ -43,10 +63,9 @@ const routes = [
   {
     path: '/admin/users',
     name: 'admin-users',
-    component: PlaceholderView,
+    component: AdminUserListView,
     meta: {
       screenTitle: 'No11. [Admin] Quản lý user > tìm kiếm',
-      note: 'Chức năng Quản lý user thuộc mốc Tuần 4 (T4) của người A.',
       role: 'admin',
     },
   },
@@ -170,6 +189,10 @@ router.beforeEach(async (to) => {
       return account.role === 'admin' ? '/admin' : '/user';
     }
     return true;
+  }
+
+  if (to.meta?.registerGuestOnly && account) {
+    return account.role === 'admin' ? '/admin' : '/user/profile';
   }
 
   if (to.meta?.guestOnly && account) {

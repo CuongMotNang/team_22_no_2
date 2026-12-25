@@ -50,16 +50,21 @@ ON DUPLICATE KEY UPDATE
   actived_flag = VALUES(actived_flag);
 
 -- Dữ liệu mẫu bảng users (mật khẩu dùng password_hash('password123', PASSWORD_DEFAULT) trên PHP 8.6.0)
-INSERT INTO users (email, password, name, avatar, status, activation_token, token_expired)
+INSERT INTO users (email, password, name, avatar, status, activation_token, token_expired, reset_requested, reset_requested_at, created)
 VALUES
-  ('user01@example.com', '$2y$12$y0BKRKb6FzRiYJW.xbT1tOSFdtuHzTGJg5d/4at7i1JFA2ivMJNCi', 'user001', '', 1, NULL, NULL),
-  ('user02@example.com', '$2y$12$y0BKRKb6FzRiYJW.xbT1tOSFdtuHzTGJg5d/4at7i1JFA2ivMJNCi', 'Nguyễn Văn B', '', 1, NULL, NULL),
-  ('pending@example.com', '$2y$12$y0BKRKb6FzRiYJW.xbT1tOSFdtuHzTGJg5d/4at7i1JFA2ivMJNCi', 'Trần Văn Chờ', '', 0, 'sample_activation_token_pending_001', DATE_ADD(NOW(), INTERVAL 24 HOUR)),
-  ('locked@example.com', '$2y$12$y0BKRKb6FzRiYJW.xbT1tOSFdtuHzTGJg5d/4at7i1JFA2ivMJNCi', 'Lê Thị Khóa', '', 2, NULL, NULL)
+  ('user01@example.com', '$2y$12$y0BKRKb6FzRiYJW.xbT1tOSFdtuHzTGJg5d/4at7i1JFA2ivMJNCi', 'user001', '', 1, NULL, NULL, 0, NULL, NOW()),
+  ('user02@example.com', '$2y$12$y0BKRKb6FzRiYJW.xbT1tOSFdtuHzTGJg5d/4at7i1JFA2ivMJNCi', 'Nguyễn Văn B', '', 1, NULL, NULL, 1, NOW(), DATE_SUB(NOW(), INTERVAL 2 HOUR)),
+  ('pending@example.com', '$2y$12$y0BKRKb6FzRiYJW.xbT1tOSFdtuHzTGJg5d/4at7i1JFA2ivMJNCi', 'Trần Văn Chờ', '', 0, 'sample_activation_token_pending_001', DATE_ADD(NOW(), INTERVAL 24 HOUR), 0, NULL, DATE_SUB(NOW(), INTERVAL 1 HOUR)),
+  ('expired@example.com', '$2y$12$y0BKRKb6FzRiYJW.xbT1tOSFdtuHzTGJg5d/4at7i1JFA2ivMJNCi', 'Phạm Văn Hết Hạn', '', 0, 'sample_activation_token_expired_001', DATE_SUB(NOW(), INTERVAL 2 HOUR), 0, NULL, DATE_SUB(NOW(), INTERVAL 26 HOUR)),
+  ('locked@example.com', '$2y$12$y0BKRKb6FzRiYJW.xbT1tOSFdtuHzTGJg5d/4at7i1JFA2ivMJNCi', 'Lê Thị Khóa', '', 2, NULL, NULL, 0, NULL, DATE_SUB(NOW(), INTERVAL 5 HOUR))
 ON DUPLICATE KEY UPDATE
   password = VALUES(password),
   name = VALUES(name),
-  status = VALUES(status);
+  status = VALUES(status),
+  activation_token = VALUES(activation_token),
+  token_expired = VALUES(token_expired),
+  reset_requested = VALUES(reset_requested),
+  reset_requested_at = VALUES(reset_requested_at);
 
 CREATE TABLE IF NOT EXISTS buildings (
   id INT NOT NULL AUTO_INCREMENT,

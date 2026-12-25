@@ -200,6 +200,149 @@ select:focus {
   font-size: 13px;
 }
 
+.btns.lg .rg {
+  justify-self: start;
+  font-size: 13px;
+}
+
+.form-ok {
+  max-width: 820px;
+  margin: 0 auto 12px;
+  padding: 8px 12px;
+  background: #EAF7EE;
+  border: 1px solid #A9D9B8;
+  border-radius: 4px;
+  color: #1F6B3A;
+  font-size: 13px;
+}
+
+.opt {
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+input[type="checkbox"] {
+  accent-color: var(--sky);
+  margin: 0;
+  cursor: pointer;
+}
+
+input[type="file"] {
+  font: 12px Arial, sans-serif;
+  max-width: 100%;
+}
+
+.img {
+  width: 120px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sky-l);
+  border: 1px dashed #8CC4EE;
+  color: #6AA3D1;
+  font-size: 12px;
+  overflow: hidden;
+}
+
+.img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.img.sm {
+  width: 48px;
+  height: 36px;
+  font-size: 10px;
+  cursor: zoom-in;
+}
+
+.img.sm:hover {
+  border-color: var(--sky);
+  background: #cfe6f8;
+}
+
+.avatar-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  display: inline-flex;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(23, 50, 77, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 60;
+  padding: 16px;
+}
+
+.lb {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  width: min(820px, 100%);
+  padding: 0 20px 14px;
+}
+
+.dlg-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 -20px 16px;
+  padding: 10px 20px;
+  background: var(--sky);
+  color: #fff;
+  font-weight: 600;
+  border-radius: 8px 8px 0 0;
+}
+
+.dlg-h .x {
+  background: none;
+  border: 0;
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lb-img {
+  width: 100%;
+  max-height: min(65vh, 520px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sky-xl);
+  border: 1px solid var(--line);
+  padding: 8px;
+  overflow: auto;
+}
+
+.lb-img img {
+  max-width: 100%;
+  max-height: min(60vh, 490px);
+  object-fit: contain;
+  display: block;
+}
+
+.hint {
+  font-size: 12px;
+  color: #5b7a93;
+}
+
+.tbl-wrap {
+  overflow-x: auto;
+}
+
 p.msg {
   margin: 10px 0;
   text-align: center;
