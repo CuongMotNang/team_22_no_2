@@ -224,6 +224,18 @@ select:focus {
   gap: 6px;
 }
 
+.check-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.check-list-column {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
 input[type="checkbox"] {
   accent-color: var(--sky);
   margin: 0;

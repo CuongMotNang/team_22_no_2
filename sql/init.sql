@@ -112,6 +112,35 @@ CREATE TABLE IF NOT EXISTS devices (
   UNIQUE KEY uq_devices_code (code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS classrooms (
+  id INT NOT NULL AUTO_INCREMENT,
+  room_no VARCHAR(20) NOT NULL COMMENT 'Số phòng, vd A101',
+  building_id INT NOT NULL COMMENT 'Giảng đường (buildings.id)',
+  seats INT NOT NULL COMMENT 'Số chỗ ngồi',
+  available_flag TINYINT NOT NULL DEFAULT 1 COMMENT '1: Khả dụng; 0: Không khả dụng',
+  updated DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_classrooms_room_no (room_no),
+  KEY idx_classrooms_building_id (building_id),
+  CONSTRAINT fk_classrooms_building
+    FOREIGN KEY (building_id) REFERENCES buildings (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS classroom_devices (
+  id INT NOT NULL AUTO_INCREMENT,
+  classroom_id INT NOT NULL,
+  device_code VARCHAR(10) NOT NULL COMMENT 'devices.code',
+  created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_classroom_devices_classroom_code (classroom_id, device_code),
+  KEY idx_classroom_devices_device_code (device_code),
+  CONSTRAINT fk_classroom_devices_classroom
+    FOREIGN KEY (classroom_id) REFERENCES classrooms (id) ON DELETE CASCADE,
+  CONSTRAINT fk_classroom_devices_device
+    FOREIGN KEY (device_code) REFERENCES devices (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Dữ liệu mẫu giảng đường
 INSERT INTO buildings (code, name, floors, note)
 VALUES
@@ -154,3 +183,57 @@ VALUES
 ON DUPLICATE KEY UPDATE
   name = VALUES(name),
   sort_order = VALUES(sort_order);
+
+-- Dữ liệu mẫu phòng học (bao gồm một phòng không khả dụng để kiểm thử bộ lọc).
+INSERT INTO classrooms (room_no, building_id, seats, available_flag)
+SELECT 'A101', b.id, 40, 1 FROM buildings b WHERE b.code = 'A'
+ON DUPLICATE KEY UPDATE
+  building_id = VALUES(building_id),
+  seats = VALUES(seats),
+  available_flag = VALUES(available_flag);
+
+INSERT INTO classrooms (room_no, building_id, seats, available_flag)
+SELECT 'B101', b.id, 60, 1 FROM buildings b WHERE b.code = 'B'
+ON DUPLICATE KEY UPDATE
+  building_id = VALUES(building_id),
+  seats = VALUES(seats),
+  available_flag = VALUES(available_flag);
+
+INSERT INTO classrooms (room_no, building_id, seats, available_flag)
+SELECT 'C101', b.id, 80, 1 FROM buildings b WHERE b.code = 'C'
+ON DUPLICATE KEY UPDATE
+  building_id = VALUES(building_id),
+  seats = VALUES(seats),
+  available_flag = VALUES(available_flag);
+
+INSERT INTO classrooms (room_no, building_id, seats, available_flag)
+SELECT 'D101', b.id, 100, 1 FROM buildings b WHERE b.code = 'D'
+ON DUPLICATE KEY UPDATE
+  building_id = VALUES(building_id),
+  seats = VALUES(seats),
+  available_flag = VALUES(available_flag);
+
+INSERT INTO classrooms (room_no, building_id, seats, available_flag)
+SELECT 'A201', b.id, 30, 0 FROM buildings b WHERE b.code = 'A'
+ON DUPLICATE KEY UPDATE
+  building_id = VALUES(building_id),
+  seats = VALUES(seats),
+  available_flag = VALUES(available_flag);
+
+INSERT IGNORE INTO classroom_devices (classroom_id, device_code)
+SELECT c.id, seed.device_code
+FROM (
+  SELECT 'A101' AS room_no, 'PRJ' AS device_code
+  UNION ALL SELECT 'A101', 'AIR'
+  UNION ALL SELECT 'B101', 'PRJ'
+  UNION ALL SELECT 'B101', 'MIC'
+  UNION ALL SELECT 'C101', 'AIR'
+  UNION ALL SELECT 'C101', 'MIC'
+  UNION ALL SELECT 'D101', 'PRJ'
+  UNION ALL SELECT 'D101', 'AIR'
+  UNION ALL SELECT 'D101', 'SPK'
+  UNION ALL SELECT 'D101', 'IWB'
+  UNION ALL SELECT 'A201', 'PRJ'
+) AS seed
+JOIN classrooms c ON c.room_no = seed.room_no
+JOIN devices d ON d.code = seed.device_code;

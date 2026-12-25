@@ -10,6 +10,8 @@ import UserHomeView from '../views/UserHomeView.vue';
 import PlaceholderView from '../views/PlaceholderView.vue';
 import AdminBuildingListView from '../views/AdminBuildingListView.vue';
 import AdminBuildingCreateView from '../views/AdminBuildingCreateView.vue';
+import AdminClassroomListView from '../views/AdminClassroomListView.vue';
+import AdminClassroomCreateView from '../views/AdminClassroomCreateView.vue';
 
 const routes = [
   {
@@ -90,20 +92,28 @@ const routes = [
   {
     path: '/admin/classrooms',
     name: 'admin-classrooms',
-    component: PlaceholderView,
+    component: AdminClassroomListView,
     meta: {
       screenTitle: 'No5. [Admin] Phòng học > tìm kiếm',
-      note: 'Màn hình này do thành viên B phụ trách.',
       role: 'admin',
     },
   },
   {
     path: '/admin/classrooms/create',
     name: 'admin-classrooms-create',
-    component: PlaceholderView,
+    component: AdminClassroomCreateView,
     meta: {
       screenTitle: 'No6. [Admin] Phòng học > Đăng ký',
-      note: 'Màn hình này do thành viên B phụ trách.',
+      role: 'admin',
+    },
+  },
+  {
+    path: '/admin/classrooms/:id/edit',
+    name: 'admin-classrooms-edit',
+    component: PlaceholderView,
+    meta: {
+      screenTitle: 'No7. [Admin] Phòng học > Sửa',
+      note: 'Chức năng sửa phòng học thuộc mốc T4.',
       role: 'admin',
     },
   },
