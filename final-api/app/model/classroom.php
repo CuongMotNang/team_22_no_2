@@ -127,11 +127,34 @@ class ClassroomModel
         return (int) $statement->fetchColumn() === count($deviceCodes);
     }
 
-    public function roomNumberExists(string $roomNumber): bool
+    public function roomNumberExists(string $roomNumber, ?int $excludeId = null): bool
     {
-        $statement = $this->db->prepare('SELECT COUNT(*) FROM classrooms WHERE room_no = :room_no');
-        $statement->execute(['room_no' => $roomNumber]);
+        $sql = 'SELECT COUNT(*) FROM classrooms WHERE room_no = :room_no';
+        if ($excludeId !== null) {
+            $sql .= ' AND id <> :exclude_id';
+        }
+        $statement = $this->db->prepare($sql);
+        $statement->bindValue(':room_no', $roomNumber, PDO::PARAM_STR);
+        if ($excludeId !== null) {
+            $statement->bindValue(':exclude_id', $excludeId, PDO::PARAM_INT);
+        }
+        $statement->execute();
         return (int) $statement->fetchColumn() > 0;
+    }
+
+    public function findForEdit(int $id): ?array
+    {
+        $classroom = $this->find($id);
+        if ($classroom === null) {
+            return null;
+        }
+
+        $statement = $this->db->prepare(
+            'SELECT device_code FROM classroom_devices WHERE classroom_id = :id ORDER BY id'
+        );
+        $statement->execute(['id' => $id]);
+        $classroom['device_codes'] = array_map('strval', $statement->fetchAll(PDO::FETCH_COLUMN));
+        return $classroom;
     }
 
     public function create(array $data): array
@@ -174,6 +197,57 @@ class ClassroomModel
         return $this->find($classroomId);
     }
 
+    public function update(int $id, array $data): ?array
+    {
+        $this->db->beginTransaction();
+        try {
+            $lock = $this->db->prepare('SELECT id FROM classrooms WHERE id = :id FOR UPDATE');
+            $lock->execute(['id' => $id]);
+            if ($lock->fetchColumn() === false) {
+                $this->db->commit();
+                return null;
+            }
+
+            $statement = $this->db->prepare(
+                'UPDATE classrooms SET room_no = :room_no, building_id = :building_id,'
+                . ' seats = :seats, available_flag = :available_flag WHERE id = :id'
+            );
+            $statement->execute([
+                'room_no' => $data['room_no'],
+                'building_id' => $data['building_id'],
+                'seats' => $data['seats'],
+                'available_flag' => $data['available_flag'],
+                'id' => $id,
+            ]);
+
+            $deleteDevices = $this->db->prepare(
+                'DELETE FROM classroom_devices WHERE classroom_id = :id'
+            );
+            $deleteDevices->execute(['id' => $id]);
+            if ($data['device_codes'] !== []) {
+                $deviceStatement = $this->db->prepare(
+                    'INSERT INTO classroom_devices (classroom_id, device_code)'
+                    . ' VALUES (:classroom_id, :device_code)'
+                );
+                foreach ($data['device_codes'] as $deviceCode) {
+                    $deviceStatement->execute([
+                        'classroom_id' => $id,
+                        'device_code' => $deviceCode,
+                    ]);
+                }
+            }
+
+            $this->db->commit();
+        } catch (Throwable $exception) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $exception;
+        }
+
+        return $this->find($id);
+    }
+
     public function delete(int $id): ?bool
     {
         $this->db->beginTransaction();
@@ -205,7 +279,7 @@ class ClassroomModel
         }
     }
 
-    private function find(int $id): array
+    private function find(int $id): ?array
     {
         $statement = $this->db->prepare(
             'SELECT c.id, c.room_no, c.building_id, b.name AS building_name,'
@@ -218,7 +292,8 @@ class ClassroomModel
             . ' WHERE c.id = :id GROUP BY c.id, b.name'
         );
         $statement->execute(['id' => $id]);
-        return $this->normalize($statement->fetch());
+        $row = $statement->fetch();
+        return $row === false ? null : $this->normalize($row);
     }
 
     private function hasTimetables(): bool

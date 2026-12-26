@@ -141,6 +141,41 @@ CREATE TABLE IF NOT EXISTS classroom_devices (
     FOREIGN KEY (device_code) REFERENCES devices (code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS subjects (
+  id INT NOT NULL AUTO_INCREMENT,
+  name VARCHAR(250) NOT NULL COMMENT 'Tên môn học',
+  teacher_name VARCHAR(100) NOT NULL COMMENT 'Giáo viên phụ trách',
+  credits TINYINT NOT NULL COMMENT 'Số tín chỉ: 1 đến 6',
+  student_count INT NOT NULL COMMENT 'Số sinh viên của môn',
+  exam_type TINYINT NOT NULL COMMENT '1: Tự luận; 2: Trắc nghiệm; 3: Vấn đáp; 4: Thực hành; 5: Đồ án / Bài tập lớn',
+  description VARCHAR(500) NOT NULL,
+  school_year_code VARCHAR(10) NOT NULL,
+  semester_code VARCHAR(10) NOT NULL,
+  updated DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_subjects_school_year_code (school_year_code),
+  KEY idx_subjects_semester_code (semester_code),
+  CONSTRAINT fk_subjects_school_year
+    FOREIGN KEY (school_year_code) REFERENCES school_years (code),
+  CONSTRAINT fk_subjects_semester
+    FOREIGN KEY (semester_code) REFERENCES semesters (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS subject_devices (
+  id INT NOT NULL AUTO_INCREMENT,
+  subject_id INT NOT NULL,
+  device_code VARCHAR(10) NOT NULL COMMENT 'devices.code',
+  created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_subject_devices_subject_code (subject_id, device_code),
+  KEY idx_subject_devices_device_code (device_code),
+  CONSTRAINT fk_subject_devices_subject
+    FOREIGN KEY (subject_id) REFERENCES subjects (id) ON DELETE CASCADE,
+  CONSTRAINT fk_subject_devices_device
+    FOREIGN KEY (device_code) REFERENCES devices (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Dữ liệu mẫu giảng đường
 INSERT INTO buildings (code, name, floors, note)
 VALUES
@@ -183,6 +218,79 @@ VALUES
 ON DUPLICATE KEY UPDATE
   name = VALUES(name),
   sort_order = VALUES(sort_order);
+
+-- Dữ liệu mẫu môn học dùng cho màn hình No8.
+INSERT INTO subjects (
+  name, teacher_name, credits, student_count, exam_type, description,
+  school_year_code, semester_code
+)
+SELECT seed.name, seed.teacher_name, seed.credits, seed.student_count, seed.exam_type,
+  seed.description, seed.school_year_code, seed.semester_code
+FROM (
+  SELECT 'Đại số tuyến tính' COLLATE utf8mb4_unicode_ci AS name,
+    'Nguyễn Văn An' COLLATE utf8mb4_unicode_ci AS teacher_name, 3 AS credits,
+    60 AS student_count, 1 AS exam_type,
+    'Môn học cơ sở về đại số tuyến tính.' COLLATE utf8mb4_unicode_ci AS description,
+    '2025' COLLATE utf8mb4_unicode_ci AS school_year_code,
+    'HK1' COLLATE utf8mb4_unicode_ci AS semester_code
+  UNION ALL SELECT 'Cơ sở dữ liệu' COLLATE utf8mb4_unicode_ci,
+    'Trần Thị Bình' COLLATE utf8mb4_unicode_ci, 3, 80, 2,
+    'Thiết kế, truy vấn và quản trị cơ sở dữ liệu.' COLLATE utf8mb4_unicode_ci,
+    '2026' COLLATE utf8mb4_unicode_ci, 'HK2' COLLATE utf8mb4_unicode_ci
+  UNION ALL SELECT 'Lập trình Web' COLLATE utf8mb4_unicode_ci,
+    'Lê Văn Cường' COLLATE utf8mb4_unicode_ci, 3, 100, 3,
+    'Phát triển ứng dụng web hiện đại.' COLLATE utf8mb4_unicode_ci,
+    '2026' COLLATE utf8mb4_unicode_ci, 'HKH' COLLATE utf8mb4_unicode_ci
+  UNION ALL SELECT 'Cấu trúc dữ liệu' COLLATE utf8mb4_unicode_ci,
+    'Phạm Thị Dung' COLLATE utf8mb4_unicode_ci, 4, 120, 4,
+    'Các cấu trúc dữ liệu và thuật toán cơ bản.' COLLATE utf8mb4_unicode_ci,
+    '2026' COLLATE utf8mb4_unicode_ci, 'HK1' COLLATE utf8mb4_unicode_ci
+) AS seed
+WHERE NOT EXISTS (
+  SELECT 1 FROM subjects s
+  WHERE s.name = seed.name
+    AND s.teacher_name = seed.teacher_name
+    AND s.school_year_code = seed.school_year_code
+    AND s.semester_code = seed.semester_code
+);
+
+INSERT IGNORE INTO subject_devices (subject_id, device_code)
+SELECT s.id, seed.device_code
+FROM (
+  SELECT 'Đại số tuyến tính' COLLATE utf8mb4_unicode_ci AS name,
+    '2025' COLLATE utf8mb4_unicode_ci AS school_year_code,
+    'HK1' COLLATE utf8mb4_unicode_ci AS semester_code,
+    'PRJ' COLLATE utf8mb4_unicode_ci AS device_code
+  UNION ALL SELECT 'Đại số tuyến tính' COLLATE utf8mb4_unicode_ci,
+    '2025' COLLATE utf8mb4_unicode_ci, 'HK1' COLLATE utf8mb4_unicode_ci,
+    'IWB' COLLATE utf8mb4_unicode_ci
+  UNION ALL SELECT 'Cơ sở dữ liệu' COLLATE utf8mb4_unicode_ci,
+    '2026' COLLATE utf8mb4_unicode_ci, 'HK2' COLLATE utf8mb4_unicode_ci,
+    'PRJ' COLLATE utf8mb4_unicode_ci
+  UNION ALL SELECT 'Cơ sở dữ liệu' COLLATE utf8mb4_unicode_ci,
+    '2026' COLLATE utf8mb4_unicode_ci, 'HK2' COLLATE utf8mb4_unicode_ci,
+    'SPK' COLLATE utf8mb4_unicode_ci
+  UNION ALL SELECT 'Lập trình Web' COLLATE utf8mb4_unicode_ci,
+    '2026' COLLATE utf8mb4_unicode_ci, 'HKH' COLLATE utf8mb4_unicode_ci,
+    'PRJ' COLLATE utf8mb4_unicode_ci
+  UNION ALL SELECT 'Lập trình Web' COLLATE utf8mb4_unicode_ci,
+    '2026' COLLATE utf8mb4_unicode_ci, 'HKH' COLLATE utf8mb4_unicode_ci,
+    'MIC' COLLATE utf8mb4_unicode_ci
+  UNION ALL SELECT 'Cấu trúc dữ liệu' COLLATE utf8mb4_unicode_ci,
+    '2026' COLLATE utf8mb4_unicode_ci, 'HK1' COLLATE utf8mb4_unicode_ci,
+    'PRJ' COLLATE utf8mb4_unicode_ci
+  UNION ALL SELECT 'Cấu trúc dữ liệu' COLLATE utf8mb4_unicode_ci,
+    '2026' COLLATE utf8mb4_unicode_ci, 'HK1' COLLATE utf8mb4_unicode_ci,
+    'AIR' COLLATE utf8mb4_unicode_ci
+  UNION ALL SELECT 'Cấu trúc dữ liệu' COLLATE utf8mb4_unicode_ci,
+    '2026' COLLATE utf8mb4_unicode_ci, 'HK1' COLLATE utf8mb4_unicode_ci,
+    'PC' COLLATE utf8mb4_unicode_ci
+) AS seed
+JOIN subjects s
+  ON s.name = seed.name
+  AND s.school_year_code = seed.school_year_code
+  AND s.semester_code = seed.semester_code
+JOIN devices d ON d.code = seed.device_code;
 
 -- Dữ liệu mẫu phòng học (bao gồm một phòng không khả dụng để kiểm thử bộ lọc).
 INSERT INTO classrooms (room_no, building_id, seats, available_flag)

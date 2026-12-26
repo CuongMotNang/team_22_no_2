@@ -7,7 +7,7 @@ require_once __DIR__ . '/../common/auth.php';
 require_once __DIR__ . '/common.php';
 require_once __DIR__ . '/../model/classroom.php';
 
-function validate_classroom(array $input, ClassroomModel $model): array
+function validate_classroom(array $input, ClassroomModel $model, ?int $excludeId = null): array
 {
     $errors = [];
     $values = [];
@@ -25,7 +25,7 @@ function validate_classroom(array $input, ClassroomModel $model): array
             $errors['room_no'] = 'Không nhập quá 20 ký tự.';
         } elseif (!preg_match('/^[A-Za-z0-9-]+$/', $roomNumber)) {
             $errors['room_no'] = 'Số phòng chỉ gồm chữ, số và dấu gạch ngang.';
-        } elseif ($model->roomNumberExists($roomNumber)) {
+        } elseif ($model->roomNumberExists($roomNumber, $excludeId)) {
             $errors['room_no'] = 'Số phòng đã tồn tại.';
         }
     }
@@ -150,13 +150,23 @@ class ClassroomController
         json_response(true, 'Tải danh mục phòng học thành công.', $this->model->options());
     }
 
-    public function validate(array $input): void
+    public function show(int $id): void
+    {
+        require_admin();
+        $classroom = $this->model->findForEdit($id);
+        if ($classroom === null) {
+            throw new ApiException(404, 'Không tìm thấy phòng học.');
+        }
+        json_response(true, 'Tải thông tin phòng học thành công.', $classroom);
+    }
+
+    public function validate(array $input, ?int $excludeId = null): void
     {
         require_admin();
         json_response(
             true,
             'Thông tin phòng học hợp lệ.',
-            validate_classroom($input, $this->model)
+            validate_classroom($input, $this->model, $excludeId)
         );
     }
 
@@ -165,6 +175,17 @@ class ClassroomController
         require_admin();
         $data = validate_classroom($input, $this->model);
         json_response(true, 'Đăng ký phòng học thành công.', $this->model->create($data), 201);
+    }
+
+    public function update(int $id, array $input): void
+    {
+        require_admin();
+        $data = validate_classroom($input, $this->model, $id);
+        $classroom = $this->model->update($id, $data);
+        if ($classroom === null) {
+            throw new ApiException(404, 'Không tìm thấy phòng học.');
+        }
+        json_response(true, 'Cập nhật phòng học thành công.', $classroom);
     }
 
     public function destroy(int $id): void
@@ -212,25 +233,23 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === realpath(__FILE__)) {
     $controller = new ClassroomController(new ClassroomModel(db()));
 
     if ($method === 'GET') {
-        if ($id !== null) {
-            throw new ApiException(400, 'Thao tác này không nhận tham số ID.');
-        }
-        if ($action === 'options') {
+        if ($action === 'options' && $id === null) {
             $controller->options();
-        } elseif ($action === '') {
+        } elseif ($action === '' && $id !== null) {
+            $controller->show($id);
+        } elseif ($action === '' && $id === null) {
             $controller->index($_GET);
         } else {
-            throw new ApiException(400, 'Thao tác GET không hợp lệ.');
+            throw new ApiException(400, 'Tham số GET không hợp lệ.');
         }
     } elseif ($method === 'POST') {
-        if ($id !== null) {
-            throw new ApiException(400, 'Thao tác POST không nhận tham số ID.');
-        }
         $input = read_json_body();
         if ($action === 'validate') {
-            $controller->validate($input);
-        } elseif ($action === 'submit') {
+            $controller->validate($input, $id);
+        } elseif ($action === 'submit' && $id === null) {
             $controller->store($input);
+        } elseif ($action === 'update' && $id !== null) {
+            $controller->update($id, $input);
         } else {
             throw new ApiException(400, 'Thao tác POST không hợp lệ.');
         }
