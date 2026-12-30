@@ -10,6 +10,11 @@ import UserHomeView from '../views/UserHomeView.vue';
 import PlaceholderView from '../views/PlaceholderView.vue';
 import AdminBuildingListView from '../views/AdminBuildingListView.vue';
 import AdminBuildingCreateView from '../views/AdminBuildingCreateView.vue';
+import AdminClassroomListView from '../views/AdminClassroomListView.vue';
+import AdminClassroomCreateView from '../views/AdminClassroomCreateView.vue';
+import AdminClassroomEditView from '../views/AdminClassroomEditView.vue';
+import AdminSubjectListView from '../views/AdminSubjectListView.vue';
+import AdminSubjectFormView from '../views/AdminSubjectFormView.vue';
 
 const routes = [
   {
@@ -90,40 +95,54 @@ const routes = [
   {
     path: '/admin/classrooms',
     name: 'admin-classrooms',
-    component: PlaceholderView,
+    component: AdminClassroomListView,
     meta: {
       screenTitle: 'No5. [Admin] Phòng học > tìm kiếm',
-      note: 'Màn hình này do thành viên B phụ trách.',
       role: 'admin',
     },
   },
   {
     path: '/admin/classrooms/create',
     name: 'admin-classrooms-create',
-    component: PlaceholderView,
+    component: AdminClassroomCreateView,
     meta: {
       screenTitle: 'No6. [Admin] Phòng học > Đăng ký',
-      note: 'Màn hình này do thành viên B phụ trách.',
+      role: 'admin',
+    },
+  },
+  {
+    path: '/admin/classrooms/:id/edit',
+    name: 'admin-classrooms-edit',
+    component: AdminClassroomEditView,
+    meta: {
+      screenTitle: 'No7. [Admin] Phòng học > Sửa',
       role: 'admin',
     },
   },
   {
     path: '/admin/subjects',
     name: 'admin-subjects',
-    component: PlaceholderView,
+    component: AdminSubjectListView,
     meta: {
       screenTitle: 'No8. [Admin] Môn học > tìm kiếm',
-      note: 'Màn hình này do thành viên B phụ trách.',
+      role: 'admin',
+    },
+  },
+  {
+    path: '/admin/subjects/:id/edit',
+    name: 'admin-subjects-edit',
+    component: AdminSubjectFormView,
+    meta: {
+      screenTitle: 'No10. [Admin] Môn học > Sửa',
       role: 'admin',
     },
   },
   {
     path: '/admin/subjects/create',
     name: 'admin-subjects-create',
-    component: PlaceholderView,
+    component: AdminSubjectFormView,
     meta: {
       screenTitle: 'No9. [Admin] Môn học > Đăng ký',
-      note: 'Màn hình này do thành viên B phụ trách.',
       role: 'admin',
     },
   },
